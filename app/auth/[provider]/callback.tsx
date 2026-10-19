@@ -40,32 +40,16 @@ export default function OAuthCallbackScreen() {
   useEffect(() => {
     // Wait for auth context to be fully initialized (important for cold start via deep link)
     if (!initialized || authLoading || !signInWithOAuth) {
-      console.log("[OAuth Callback] Waiting for auth to initialize...", {
-        initialized,
-        authLoading,
-        hasSignInWithOAuth: !!signInWithOAuth,
-      });
       return;
     }
 
     // If already running or done, don't run again
     if (processingRef.current !== "idle") {
-      console.log(
-        "[OAuth Callback] Already",
-        processingRef.current,
-        "- skipping",
-      );
       return;
     }
 
     // Mark as running immediately (sync, before any await)
     processingRef.current = "running";
-
-    console.log("[OAuth Callback] Starting with:", {
-      provider,
-      code: code ? "present" : "missing",
-      state: state ? "present" : "missing",
-    });
 
     const completeOAuth = async () => {
       const p = provider === "google" || provider === "discord"
@@ -73,11 +57,6 @@ export default function OAuthCallbackScreen() {
         : null;
 
       if (!p || !code || !state) {
-        console.log("[OAuth Callback] Missing params:", {
-          p,
-          code: !!code,
-          state: !!state,
-        });
         processingRef.current = "done";
         setError("Missing OAuth parameters");
         setStatus("Redirecting...");
@@ -87,7 +66,6 @@ export default function OAuthCallbackScreen() {
 
       try {
         setStatus("Verifying session...");
-        console.log("[OAuth Callback] Getting code verifier for state:", state);
 
         let codeVerifier: string | undefined;
         try {
@@ -103,16 +81,8 @@ export default function OAuthCallbackScreen() {
           });
         }
 
-        console.log(
-          "[OAuth Callback] Code verifier:",
-          codeVerifier ? "found" : "NOT FOUND",
-        );
-
         if (!codeVerifier) {
           // Session expired - redirect gracefully without error banner
-          console.log(
-            "[OAuth Callback] Session expired, redirecting to profile",
-          );
           processingRef.current = "done";
           setStatus("Session expired. Redirecting...");
           setPendingRedirect("/(tabs)/profile");
@@ -120,16 +90,11 @@ export default function OAuthCallbackScreen() {
         }
 
         setStatus("Exchanging tokens...");
-        console.log(
-          "[OAuth Callback] Calling signInWithOAuth for provider:",
-          p,
-        );
 
         // Exchange code for token using the website callback URL
         const websiteCallbackUrl = `${API_BASE_URL}/api/auth/${p}/callback`;
         await signInWithOAuth(p, code, codeVerifier, websiteCallbackUrl);
 
-        console.log("[OAuth Callback] Sign in successful!");
         processingRef.current = "done";
         setStatus("Success! Redirecting...");
         setPendingRedirect("/(tabs)/profile");

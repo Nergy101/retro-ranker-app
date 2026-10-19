@@ -35,7 +35,6 @@ class PkceSessionService {
       const codeVerifier = await AsyncStorage.getItem(key);
 
       if (codeVerifier) {
-        console.log(`Code verifier found in session ${stateId}`);
         if (options?.remove) {
           await AsyncStorage.removeItem(key);
         }

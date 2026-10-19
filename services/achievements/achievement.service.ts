@@ -21,27 +21,19 @@ export class AchievementService {
    */
   async checkAndUnlockAchievements(userId: string): Promise<string[]> {
     try {
-      console.log(`Checking achievements for user: ${userId}`);
-
       // Get user's current metrics
       const metrics = await this.getUserMetrics(userId);
-      console.log("User metrics:", metrics);
 
       // Get currently unlocked achievements
       const unlockedAchievementIds = await this.getUnlockedAchievementIds(
         userId,
       );
-      console.log("Currently unlocked achievements:", unlockedAchievementIds);
 
       // Call backend API to check and unlock achievements
       // The backend has superuser access to create user_achievements records
       const result = await checkAchievements(userId);
 
       if (result.success) {
-        console.log(
-          "Newly unlocked achievements:",
-          result.unlockedAchievements,
-        );
         return result.unlockedAchievements;
       } else {
         console.error("Achievement check failed:", result.error);

@@ -65,7 +65,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           setUser(refreshedUser);
         } catch (error) {
           // Token might be expired, clear user
-          console.log("Auth refresh failed, clearing user:", error);
+          console.error("Auth refresh failed, clearing user:", error);
           setUser(null);
         }
       } else {
