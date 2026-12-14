@@ -23,9 +23,14 @@ export function SpecSummary({ device }: SpecSummaryProps) {
     {
       label: "CPU",
       value: device.cpus?.[0]
-        ? `${device.cpus[0].cores || "Unknown"} cores @ ${
-          device.cpus[0].clockSpeed?.max || "Unknown"
-        } ${device.cpus[0].clockSpeed?.unit || ""}`
+        ? [
+          device.cpus[0].names?.length ? device.cpus[0].names.join(", ") : null,
+          `${device.cpus[0].cores || "Unknown"} cores @ ${
+            device.cpus[0].clockSpeed?.max || "Unknown"
+          } ${device.cpus[0].clockSpeed?.unit || ""}`,
+        ]
+          .filter(Boolean)
+          .join(", ")
         : "Unknown",
     },
     {
@@ -44,19 +49,20 @@ export function SpecSummary({ device }: SpecSummaryProps) {
       label: "Display",
       value: device.screen
         ? (() => {
-            const hasRes =
-              device.screen.resolution && device.screen.resolution.length > 0;
-            const sizeStr =
-              device.screen.size != null ? `${device.screen.size}"` : "";
-            const typeStr = device.screen.type?.type || "Unknown";
-            if (hasRes) {
-              const resStr = device.screen.resolution!
-                .map((r) => `${r.width}x${r.height}`)
-                .join(", ");
-              return `${sizeStr} ${resStr} (${typeStr})`.trim();
-            }
-            return `${sizeStr} ${typeStr}`.trim() || "Unknown";
-          })()
+          const hasRes = device.screen.resolution &&
+            device.screen.resolution.length > 0;
+          const sizeStr = device.screen.size != null
+            ? `${device.screen.size}"`
+            : "";
+          const typeStr = device.screen.type?.type || "Unknown";
+          if (hasRes) {
+            const resStr = device.screen.resolution!
+              .map((r) => `${r.width}x${r.height}`)
+              .join(", ");
+            return `${sizeStr} ${resStr} (${typeStr})`.trim();
+          }
+          return `${sizeStr} ${typeStr}`.trim() || "Unknown";
+        })()
         : "Unknown",
     },
     {
